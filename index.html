@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EST Learn</title>
+<meta name="claude:search" content="Prototype de site d’apprentissage : un QCM de niveau, des conseils, des cours, des TD corrigés.">
+<style>
+:root{--bg:#F5F2E8;--card:#fffdf6;--ink:#26372D;--accent:#285C45;--on:#F5F2E8;--line:#D9C9A6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#26372D;--card:#2f4437;--ink:#F5F2E8;--accent:#A9C7A5;--on:#26372D;--line:#D9C9A6}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#26372D;--card:#2f4437;--ink:#F5F2E8;--accent:#A9C7A5;--on:#26372D;--line:#D9C9A6}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:24px 16px}
+header{background:#285C45;color:#F5F2E8;border-bottom:8px solid #A9C7A5;border-radius:12px;padding:20px}
+header h1{margin:0}header p{margin:0}
+h2{color:var(--accent)}
+legend{background:#A9C7A5;color:#26372D;border-radius:6px;padding:2px 10px}
+summary{background:#D9C9A6;color:#26372D;border-radius:6px;padding:6px 10px}
+select{width:100%;padding:10px;font:inherit;border:2px solid #285C45;border-radius:8px;background:var(--bg);color:var(--ink)}
+section,fieldset,details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+label{display:block;padding:4px 0}
+button{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
+input[type=text]{width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+summary{cursor:pointer;font-weight:600}
+.btn{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:10px 16px;text-decoration:none}
+.btn.drive{display:block;text-align:center;background:#285C45;color:#F5F2E8;border:2px solid #A9C7A5;border-radius:999px;padding:14px 20px;font-weight:600}
+.btn.drive:hover{background:#26372D}
+.btn.drive:focus-visible{outline:3px solid #D9C9A6;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>EST Learn</h1>
+<p>Filière IA. Faites le test pour savoir quoi réviser en premier.</p></header>
+<div id="test"><section><label for="sem">Vous êtes en quel semestre ?</label>
+<select id="sem"><option value="">Choisir un semestre</option><option value="S1">Semestre 1</option><option value="S2">Semestre 2</option><option value="S3">Semestre 3</option><option value="S4">Semestre 4</option></select></section>
+<div id="quiz"></div>
+<button id="go" hidden>Voir mon niveau</button>
+<p id="msg" role="status"></p>
+<div id="result"></div>
+</div>
+<div id="all" hidden></div>
+</main>
+<script>
+// Modifiez ici : modules, questions (la bonne réponse = indice r), cours, TD
+const S1=[
+{nom:"Algorithmique",
+qcm:[["Quelle structure répète des instructions ?",["La condition","La boucle","La variable"],1],["x ← 3 puis x ← x + 2. Que vaut x ?",["5","3","2"],0]],
+cours:"Un algorithme est une suite finie d’étapes qui résout un problème. Les bases : variables, conditions (si… sinon) et boucles (pour, tant que).",
+td:"Calculer la somme des entiers de 1 à n.",
+cor:"s ← 0 ; pour i de 1 à n : s ← s + i ; afficher s."},
+{nom:"Mathématiques",
+qcm:[["La dérivée de x² est :",["x","2x","x³"],1],["La limite de 1/x quand x tend vers +∞ est :",["0","1","+∞"],0]],
+cours:"La dérivée mesure la variation d’une fonction. Pour xⁿ, la dérivée est n·xⁿ⁻¹.",
+td:"Dériver f(x) = 3x² + 5x − 1.",
+cor:"f′(x) = 6x + 5."},
+{nom:"Architecture",
+qcm:[["101 en binaire vaut en décimal :",["3","5","7"],1],["Quel composant exécute les instructions ?",["Le processeur","Le disque dur","L’écran"],0]],
+cours:"En binaire, chaque position vaut une puissance de 2. Le processeur exécute les instructions ; la mémoire vive garde les données en cours d’utilisation.",
+td:"Convertir 13 en binaire.",
+cor:"13 = 8 + 4 + 1, donc 1101."},
+{nom:"Probabilités et statistique",
+qcm:[["Probabilité d’obtenir pile avec une pièce équilibrée ?",["1/2","1/3","1"],0],["La moyenne de 2, 4 et 9 est :",["4","5","9"],1]],
+cours:"La probabilité d’un évènement équiprobable = cas favorables / cas possibles. La moyenne = somme des valeurs / leur nombre.",
+td:"Probabilité d’obtenir un nombre pair avec un dé.",cor:"3 cas sur 6, donc 1/2."},
+{nom:"Réseaux",
+qcm:[["Que signifie LAN ?",["Réseau local","Réseau mondial","Un câble"],0],["Combien de couches compte le modèle OSI ?",["4","5","7"],2]],
+cours:"Un réseau relie des machines pour échanger des données. Le modèle OSI les organise en 7 couches ; chaque machine est identifiée par des adresses (MAC, IP).",
+td:"Combien de bits contient une adresse IPv4 ?",cor:"32 bits, soit 4 octets."},
+{nom:"MTU",
+qcm:[["Pour bien organiser sa semaine, il vaut mieux :",["Planifier ses tâches","Attendre la veille","Tout faire à la fois"],0],["Une bonne prise de notes consiste à :",["Tout recopier","Noter les idées clés","Ne rien noter"],1]],
+cours:"Travailler avec méthode : planifier, prioriser, prendre des notes courtes et réviser régulièrement.",
+td:"Proposez un plan de révision pour 3 modules sur une soirée.",cor:"Exemple : 3 blocs de 50 minutes, 10 minutes de pause, le module le plus faible en premier."},
+{nom:"Langues (français et anglais)",
+qcm:[["Choisissez la phrase correcte :",["Les étudiants travaille","Les étudiants travaillent","Les étudiant travaillent"],1],["She ___ to school every day.",["go","goes","going"],1]],
+cours:"En français, le verbe s’accorde avec son sujet. En anglais, au présent simple, he, she et it prennent un s.",
+td:"Traduisez en anglais : « Il étudie l’informatique. »",cor:"He studies computer science."}];
+const S2=[
+{nom:"Programmation Python",
+qcm:[["Quelle fonction affiche un texte ?",["print()","input()","len()"],0],["Que vaut len([4, 7, 9]) ?",["9","3","20"],1]],
+cours:"Python utilise l’indentation pour délimiter les blocs. Une liste regroupe plusieurs valeurs.",
+td:"Afficher les nombres pairs de 0 à 10.",
+cor:"for i in range(0, 11, 2): print(i)"},
+{nom:"Probabilités",
+qcm:[["Avec un dé équilibré, la probabilité d’obtenir 6 est :",["1/2","1/6","6"],1],["La probabilité d’un événement certain vaut :",["1","0","100"],0]],
+cours:"En situation d’équiprobabilité : cas favorables divisés par cas possibles.",
+td:"Probabilité d’obtenir un nombre pair avec un dé.",
+cor:"3 cas sur 6, donc 1/2."}];
+const S3=[{"nom": "Techniques du Web et architectures distribuées", "qcm": [["Que signifie HTTP ?", ["Un protocole du Web", "Un langage de style", "Une base de données"], 0], ["Dans le modèle client-serveur, qui envoie la requête ?", ["Le serveur", "Le client", "Le câble"], 1]], "cours": "Le client envoie une requête HTTP, le serveur répond. Une architecture distribuée répartit le travail sur plusieurs machines.", "td": "Que signifie le code HTTP 404 ?", "cor": "La ressource demandée est introuvable."}, {"nom": "Big Data et bases NoSQL", "qcm": [["Laquelle est une base NoSQL ?", ["MongoDB", "MySQL", "PostgreSQL"], 0], ["Lequel fait partie des « V » du Big Data ?", ["Volume", "Virgule", "Verrou"], 0]], "cours": "Le Big Data se caractérise notamment par le volume, la vitesse et la variété. NoSQL regroupe les bases clé-valeur, document, colonne et graphe.", "td": "Quel type de base est MongoDB ?", "cor": "Une base orientée documents."}, {"nom": "Science des données", "qcm": [["La médiane de 1, 3, 10 est :", ["3", "10", "4"], 0], ["Que fait-on des valeurs manquantes ?", ["On les ignore toujours", "On les analyse puis on les traite", "On les remplace toujours par 0"], 1]], "cours": "Étapes : collecter, nettoyer, explorer, modéliser, communiquer.", "td": "Calculer la moyenne de 4, 8, 12.", "cor": "(4 + 8 + 12) / 3 = 8."}, {"nom": "Apprentissage automatique", "qcm": [["L’apprentissage supervisé utilise :", ["Des données étiquetées", "Aucune donnée", "Seulement des règles écrites"], 0], ["Un modèle bon à l’entraînement mais mauvais au test fait :", ["Du surapprentissage", "Du sous-apprentissage", "Une compilation"], 0]], "cours": "Un modèle apprend à partir d’exemples. On l’évalue sur des données qu’il n’a pas vues.", "td": "Prédire un prix : classification ou régression ?", "cor": "Régression, car la sortie est un nombre."}, {"nom": "MLOps : CI/CD", "qcm": [["Que signifie CI ?", ["Intégration continue", "Code interdit", "Calcul intensif"], 0], ["Quel outil gère les versions du code ?", ["Git", "Excel", "Paint"], 0]], "cours": "Le MLOps automatise les tests, le déploiement et le suivi des modèles.", "td": "Citez une chose à surveiller après le déploiement.", "cor": "La baisse de performance du modèle, par exemple si les données changent."}, {"nom": "Langues étrangères 3", "qcm": [["Yesterday, I ___ a report.", ["write", "wrote", "written"], 1], ["Choisissez la forme correcte :", ["Il faut que tu viennes", "Il faut que tu viens", "Il faut que tu venir"], 0]], "cours": "Le prétérit raconte une action passée terminée. « Il faut que » est suivi du subjonctif.", "td": "Mettez au passé : I go to class.", "cor": "I went to class."}, {"nom": "Culture and Art Skills", "qcm": [["Which one is a primary colour in painting?", ["Blue", "Green", "Orange"], 0], ["A good presentation should be:", ["Clear and structured", "Very long", "Read without looking up"], 0]], "cours": "Art and culture develop observation, creativity and expression.", "td": "Describe a picture you like in two sentences.", "cor": "Say what you see, then how it makes you feel."}];
+const S4=[{"nom": "Fondamentaux de l’apprentissage profond", "qcm": [["Un réseau de neurones apprend en ajustant :", ["Ses poids", "Son écran", "Son nom"], 0], ["ReLU(-3) vaut :", ["-3", "0", "3"], 1]], "cours": "Un réseau empile des couches. La rétropropagation calcule les gradients pour ajuster les poids.", "td": "Calculer ReLU(5).", "cor": "ReLU(x) = max(0, x), donc 5."}, {"nom": "Vision par ordinateur", "qcm": [["Une image numérique est formée de :", ["Pixels", "Paragraphes", "Paquets"], 0], ["Quel réseau est très utilisé pour les images ?", ["CNN", "SQL", "HTML"], 0]], "cours": "Un CNN applique des filtres qui détectent des motifs : bords, formes, objets.", "td": "Combien de valeurs dans une image RGB de 10 × 10 ?", "cor": "10 × 10 × 3 = 300."}, {"nom": "Informatique en nuage", "qcm": [["Que signifie SaaS ?", ["Logiciel en tant que service", "Serveur sans électricité", "Système de sauvegarde seule"], 0], ["Un avantage du cloud :", ["Adapter les ressources au besoin", "Ne jamais avoir de panne", "Fonctionner toujours sans réseau"], 0]], "cours": "Le cloud fournit des ressources par Internet : IaaS, PaaS et SaaS.", "td": "Une messagerie web : IaaS, PaaS ou SaaS ?", "cor": "SaaS."}, {"nom": "Langues étrangères 4", "qcm": [["If it rains, we ___ at home.", ["will stay", "stayed", "staying"], 0], ["Une lettre formelle se termine par :", ["Une formule de politesse", "Un emoji", "Salut"], 0]], "cours": "Soignez la communication professionnelle : e-mails, CV, entretiens.", "td": "Écrivez l’objet d’un e-mail de demande de stage.", "cor": "Demande de stage d’initiation."}, {"nom": "Développement personnel", "qcm": [["Un objectif utile est :", ["Précis et daté", "Vague", "Impossible"], 0], ["Devant une grande tâche, il vaut mieux :", ["La découper", "L’éviter", "Attendre"], 0]], "cours": "Fixez des objectifs précis, découpez le travail et faites le point régulièrement.", "td": "Écrivez un objectif pour cette semaine.", "cor": "Exemple : finir deux TD avant vendredi."}];
+let modules=[];
+const $=id=>document.getElementById(id);
+$("sem").onchange=()=>{
+ const v=$("sem").value;
+ modules={S1,S2,S3,S4}[v]||[];
+ $("go").hidden=!modules.length;$("result").innerHTML="";
+ $("msg").textContent=v==="S4"?"Ce semestre comprend aussi le stage d’initiation, le stage technique et le PFE (sans QCM).":"";
+ $("quiz").innerHTML=modules.map((m,i)=>`<h2>${m.nom}</h2>`+m.qcm.map((q,j)=>`<fieldset><legend>${q[0]}</legend>${q[1].map((o,k)=>`<label><input type="radio" name="q${i}_${j}" value="${k}"> ${o}</label>`).join("")}</fieldset>`).join("")).join("");
+};
+$("go").onclick=()=>{
+ const total=modules.reduce((n,m)=>n+m.qcm.length,0);
+ if(document.querySelectorAll("#quiz input:checked").length<total){$("msg").textContent="Répondez à toutes les questions.";return}
+ $("msg").textContent="";
+ const res=modules.map((m,i)=>({m,s:m.qcm.filter((q,j)=>+document.querySelector(`[name=q${i}_${j}]:checked`).value===q[2]).length/m.qcm.length})).sort((a,b)=>a.s-b.s);
+ const g=res.reduce((n,r)=>n+r.s,0)/res.length;
+ const [niv,meth]=g<0.5?["Débutant","Lisez le cours, refaites les exemples à la main, puis faites le TD avant de voir la correction."]:g<0.8?["Intermédiaire","Résumez chaque cours, puis faites les TD sans aide."]:["Avancé","Commencez par les TD et revenez au cours seulement en cas de blocage."];
+ $("result").innerHTML=`<section><h2>Niveau : ${niv}</h2><p>${meth}</p><p>Modules classés du plus urgent au moins urgent.</p><p><a class="btn" href="#cours">Voir tous les cours et TD</a></p></section>`+res.map(r=>`<details><summary>${r.m.nom} (${Math.round(r.s*100)} %)</summary><p>${r.m.cours}</p><p><b>TD :</b> ${r.m.td}</p><details><summary>Correction</summary><p>${r.m.cor}</p></details></details>`).join("");
+ $("result").scrollIntoView();
+};
+function page(){
+ const on=location.hash==="#cours"&&modules.length>0;
+ $("test").hidden=on;$("all").hidden=!on;
+ if(on)$("all").innerHTML=`<p><a class="btn" href="#test">Retour au test</a></p><h2>Cours et TD du ${$("sem").value}</h2><p><a href="https://drive.google.com/drive/folders/1nh9Wt-UjOKA8jl6nIVJrU_867kbTcg5N?usp=sharing" target="_blank" rel="noopener" class="btn drive">📚 Cours complets sur Drive</a></p>`+modules.map(m=>`<section><h2>${m.nom}</h2><p>${m.cours}</p><p><b>TD :</b> ${m.td}</p><details><summary>Correction</summary><p>${m.cor}</p></details></section>`).join("");
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",page);
+</script>
+</body>
+</html>
